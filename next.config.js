@@ -2,11 +2,11 @@
 const nextConfig = {
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'yce-us.s3-accelerate.amazonaws.com' },
-      { protocol: 'https', hostname: '*.amazonaws.com' },
-    ]
-  }
+      { protocol: 'https', hostname: 'yce-api-01.makeupar.com' },
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+    ],
+  },
 }
 
 module.exports = nextConfig
