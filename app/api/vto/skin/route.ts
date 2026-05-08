@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const API_KEY = process.env.PERFECT_CORP_API_KEY || 'sk-nAlDD07hAMNOq0L2yJTDNPnSDAf6kEASZasf9eXZkm_6VIQVISAxXfOp7f1VUBct'
+const API_KEY = 'sk-nAlDD07hAMNOq0L2yJTDNPnSDAf6kEASZasf9eXZkm_6VIQVISAxXfOp7f1VUBct'
 const BASE = 'https://yce-api-01.makeupar.com'
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json()
-    const { src_file_id, src_file_url } = body
-
+    const { src_file_id, src_file_url } = await req.json()
     const payload: Record<string, any> = {
       dst_actions: [
         'hd_acne', 'hd_pore', 'hd_moisture', 'hd_redness',
@@ -24,11 +22,10 @@ export async function POST(req: NextRequest) {
       headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
-
     const data = await res.json()
-    console.log('Skin analysis response:', JSON.stringify(data).slice(0, 200))
+    console.log('Skin analysis:', JSON.stringify(data).slice(0, 200))
     return NextResponse.json(data)
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 500 })
   }
 }
