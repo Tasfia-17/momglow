@@ -13,6 +13,10 @@
   --honey:     #d4882a;
   --forest:    #0f1a12;
   --glow:      rgba(232,96,58,0.18);
+  /* Skin concern colors */
+  --score-high: #5a8a6a;
+  --score-mid:  #d4882a;
+  --score-low:  #e8603a;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
