@@ -1,38 +1,63 @@
 'use client'
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Logo } from '@/components/Logo'
 
-type Tab = 'home' | 'studio' | 'catalog' | 'analytics' | 'settings'
+type Tab = 'home' | 'kitchen' | 'skin' | 'meals' | 'tracker' | 'settings'
 
-const NAV: { id: Tab; label: string }[] = [
-  { id: 'home',      label: 'Dashboard' },
-  { id: 'studio',    label: 'AI Studio' },
-  { id: 'catalog',   label: 'Catalog' },
-  { id: 'analytics', label: 'Analytics' },
-  { id: 'settings',  label: 'Settings' },
+const NAV: { id: Tab; emoji: string; label: string }[] = [
+  { id: 'home',    emoji: '🏠', label: 'Dashboard' },
+  { id: 'kitchen', emoji: '📸', label: 'Kitchen Scan' },
+  { id: 'skin',    emoji: '✨', label: 'Skin Check' },
+  { id: 'meals',   emoji: '🥗', label: 'Meal Planner' },
+  { id: 'tracker', emoji: '📈', label: 'Progress' },
+  { id: 'settings',emoji: '⚙️', label: 'Settings' },
+]
+
+const WEEKLY_DATA = [
+  { day: 'Mon', score: 72 },
+  { day: 'Tue', score: 75 },
+  { day: 'Wed', score: 71 },
+  { day: 'Thu', score: 78 },
+  { day: 'Fri', score: 82 },
+  { day: 'Sat', score: 85 },
+  { day: 'Sun', score: 88 },
+]
+
+const RECENT_SCANS = [
+  { label: 'Kitchen Scan', time: '2 hours ago', score: 84, emoji: '📸' },
+  { label: 'Skin Analysis', time: 'Yesterday', score: 71, emoji: '✨' },
+  { label: 'Skin Simulation', time: '2 days ago', score: null, emoji: '🔮' },
+]
+
+const TOP_FOODS = [
+  { emoji: '🐟', name: 'Salmon', score: 95, benefit: 'Redness · Wrinkles' },
+  { emoji: '🫐', name: 'Blueberries', score: 92, benefit: 'Radiance · Acne' },
+  { emoji: '🥑', name: 'Avocado', score: 90, benefit: 'Moisture · Wrinkles' },
+  { emoji: '🍠', name: 'Sweet Potato', score: 88, benefit: 'Texture · Radiance' },
 ]
 
 function Sidebar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   return (
-    <aside style={{ width: 200, background: 'var(--aubergine)', display: 'flex', flexDirection: 'column', padding: '20px 12px', gap: 2, flexShrink: 0 }}>
-      <div style={{ padding: '4px 12px', marginBottom: 20 }}>
-        <Logo dark size={18} />
+    <aside style={{ width: 210, background: '#0a1a0e', display: 'flex', flexDirection: 'column', padding: '20px 12px', gap: 2, flexShrink: 0, minHeight: '100vh' }}>
+      <div style={{ padding: '4px 12px', marginBottom: 24, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontSize: 18 }}>🍃</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: 'white', letterSpacing: '-0.3px' }}>MomGlow</span>
       </div>
       {NAV.map(n => (
         <button key={n.id} onClick={() => setTab(n.id)}
-          style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s', background: tab === n.id ? 'rgba(212,199,255,0.15)' : 'transparent', color: tab === n.id ? '#d4c7ff' : 'rgba(255,255,255,0.45)', fontFamily: 'inherit', fontSize: 14, fontWeight: tab === n.id ? 500 : 460 }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s', background: tab === n.id ? 'rgba(168,213,181,0.15)' : 'transparent', color: tab === n.id ? '#a8d5b5' : 'rgba(255,255,255,0.45)', fontFamily: 'inherit', fontSize: 14, fontWeight: tab === n.id ? 600 : 400 }}>
+          <span style={{ fontSize: 15 }}>{n.emoji}</span>
           {n.label}
         </button>
       ))}
       <div style={{ flex: 1 }} />
-      {/* Credits */}
-      <div style={{ padding: '12px', borderRadius: 8, background: 'rgba(212,199,255,0.08)', border: '1px solid rgba(212,199,255,0.15)' }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: 'rgba(212,199,255,0.6)', letterSpacing: '0.06em', marginBottom: 4 }}>API CREDITS</div>
-        <div style={{ fontSize: 22, fontWeight: 600, color: 'white', letterSpacing: '-0.3px' }}>847</div>
-        <div style={{ height: 3, background: 'rgba(255,255,255,0.1)', borderRadius: 99, marginTop: 6 }}>
-          <div style={{ height: '100%', width: '84.7%', background: '#d4c7ff', borderRadius: 99 }} />
+      {/* API Credits */}
+      <div style={{ padding: '12px', borderRadius: 10, background: 'rgba(168,213,181,0.08)', border: '1px solid rgba(168,213,181,0.15)' }}>
+        <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(168,213,181,0.6)', letterSpacing: '0.08em', marginBottom: 4 }}>API CREDITS</div>
+        <div style={{ fontSize: 22, fontWeight: 700, color: 'white', letterSpacing: '-0.3px' }}>847</div>
+        <div style={{ height: 3, background: 'rgba(255,255,255,0.08)', borderRadius: 99, marginTop: 6 }}>
+          <div style={{ height: '100%', width: '84.7%', background: 'linear-gradient(90deg,#5a8a6a,#a8d5b5)', borderRadius: 99 }} />
         </div>
         <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', marginTop: 4 }}>of 1,000 remaining</div>
       </div>
@@ -40,193 +65,178 @@ function Sidebar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   )
 }
 
-function HomeTab({ conditions }: { conditions: string[] }) {
+function HomeTab() {
+  const maxScore = Math.max(...WEEKLY_DATA.map(d => d.score))
   const ACTIONS = [
-    { label: 'AI Studio',      sub: 'Run full analysis',    href: '/studio',      accent: 'var(--iris)' },
-    { label: 'Browse Catalog', sub: 'Adaptive products',    href: '/catalog',     accent: '#0d9488' },
-    { label: 'Skin Analysis',  sub: 'Beauty insights',      href: '/beauty',      accent: '#d97706' },
-    { label: 'Virtual Try-On', sub: 'Clothes & accessories', href: '/tryon',      accent: '#dc2626' },
-    { label: 'Shoes VTO',      sub: 'AFO-compatible',       href: '/shoes',       accent: '#7c3aed' },
-    { label: 'Accessories',    sub: 'Jewelry, bags, hats',  href: '/accessories', accent: '#0284c7' },
-    { label: 'Hair & Wigs',    sub: 'Try styles & colors',  href: '/hair',        accent: '#ea580c' },
-  ]
-  const RECENT = [
-    { api: 'Skin Analysis HD',  time: '2 min ago', score: '78/100' },
-    { api: 'Clothes VTO',       time: '5 min ago', score: null },
-    { api: 'Makeup VTO',        time: '8 min ago', score: null },
-    { api: 'Hair Color VTO',    time: '12 min ago', score: null },
+    { emoji: '📸', label: 'Scan Kitchen',    sub: 'Detect skin foods',    href: '/kitchen',    color: '#5a8a6a' },
+    { emoji: '✨', label: 'Skin Check',       sub: 'AI analysis',          href: '/skin',       color: '#d4882a' },
+    { emoji: '🥗', label: 'Meal Planner',     sub: 'Skin-smart recipes',   href: '/meals',      color: '#e8603a' },
+    { emoji: '🔮', label: 'Simulate',         sub: 'See your future face', href: '/kitchen',    color: '#7c3aed' },
   ]
   return (
     <div style={{ padding: '32px', overflowY: 'auto', flex: 1 }}>
       <div style={{ marginBottom: 32 }}>
-        <h1 className="h2" style={{ color: 'var(--ink)', marginBottom: 4 }}>Dashboard</h1>
-        <p className="small" style={{ color: 'var(--graphite)' }}>
-          {conditions.length > 0 ? `${conditions.length} adaptive filter${conditions.length > 1 ? 's' : ''} active` : 'Your adaptive fashion dashboard'}
-        </p>
+        <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.6px', color: 'var(--charcoal)', marginBottom: 4 }}>Good morning 🌿</h1>
+        <p style={{ fontSize: 14, color: 'var(--slate)' }}>Your kitchen skin score this week: <strong style={{ color: 'var(--sage)' }}>84/100</strong></p>
       </div>
 
       {/* Quick actions */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(160px,1fr))', gap: 12, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 28 }}>
         {ACTIONS.map(a => (
-          <Link key={a.label} href={a.href} style={{ textDecoration: 'none', display: 'block', padding: '20px', borderRadius: 16, background: 'var(--bone)', border: '1px solid var(--fog)', transition: 'border-color 0.2s ease' }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--iris)'}
-            onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--fog)'}>
-            <div className="caption" style={{ color: 'var(--iris)', letterSpacing: '0.06em', marginBottom: 8 }}>QUICK ACTION</div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)', marginBottom: 2 }}>{a.label}</div>
-            <div className="small" style={{ color: 'var(--graphite)' }}>{a.sub}</div>
+          <Link key={a.label} href={a.href} style={{ textDecoration: 'none', display: 'block', padding: '20px 16px', borderRadius: 16, background: 'white', border: '1px solid var(--mist)', transition: 'all 0.2s ease' }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = a.color; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = `0 4px 16px ${a.color}22` }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--mist)'; e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none' }}>
+            <div style={{ fontSize: 28, marginBottom: 10 }}>{a.emoji}</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--charcoal)', marginBottom: 2 }}>{a.label}</div>
+            <div style={{ fontSize: 12, color: 'var(--slate)' }}>{a.sub}</div>
           </Link>
         ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        {/* Recent */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+        {/* Weekly chart */}
         <div className="card" style={{ padding: 20 }}>
-          <div className="caption" style={{ color: 'var(--graphite)', letterSpacing: '0.06em', marginBottom: 16 }}>RECENT API CALLS</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {RECENT.map(r => (
-              <div key={r.api} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', flexShrink: 0 }} />
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--slate)', letterSpacing: '0.08em', marginBottom: 16 }}>KITCHEN SCORE — THIS WEEK</div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 80 }}>
+            {WEEKLY_DATA.map(d => (
+              <div key={d.day} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                <div style={{ width: '100%', background: d.score === maxScore ? 'var(--coral)' : 'rgba(90,138,106,0.2)', borderRadius: 4, height: `${(d.score / 100) * 72}px`, transition: 'height 0.5s ease', position: 'relative' }}>
+                  {d.score === maxScore && <div style={{ position: 'absolute', top: -18, left: '50%', transform: 'translateX(-50%)', fontSize: 10, fontWeight: 700, color: 'var(--coral)', whiteSpace: 'nowrap' }}>{d.score}</div>}
+                </div>
+                <div style={{ fontSize: 10, color: 'var(--slate)', fontWeight: 500 }}>{d.day}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Top foods */}
+        <div className="card" style={{ padding: 20 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--slate)', letterSpacing: '0.08em', marginBottom: 16 }}>TOP SKIN FOODS IN YOUR KITCHEN</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {TOP_FOODS.map(f => (
+              <div key={f.name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ fontSize: 20 }}>{f.emoji}</span>
                 <div style={{ flex: 1 }}>
-                  <div className="small" style={{ fontWeight: 500, color: 'var(--ink)' }}>{r.api}</div>
-                  <div className="caption" style={{ color: 'var(--graphite)' }}>{r.time}</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--charcoal)' }}>{f.name}</div>
+                  <div style={{ fontSize: 11, color: 'var(--slate)' }}>{f.benefit}</div>
                 </div>
-                {r.score && <div className="caption" style={{ color: 'var(--iris)', fontWeight: 600 }}>{r.score}</div>}
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--sage)' }}>{f.score}</div>
               </div>
             ))}
           </div>
         </div>
+      </div>
 
-        {/* Filters */}
-        <div className="card" style={{ padding: 20 }}>
-          <div className="caption" style={{ color: 'var(--graphite)', letterSpacing: '0.06em', marginBottom: 16 }}>ADAPTIVE FILTERS</div>
-          {conditions.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {conditions.map(c => (
-                <div key={c} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, background: 'rgba(113,76,182,0.06)', border: '1px solid rgba(113,76,182,0.15)' }}>
-                  <div style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--iris)' }} />
-                  <span className="small" style={{ color: 'var(--ink)', fontWeight: 500 }}>{c.replace(/_/g, ' ')}</span>
-                </div>
-              ))}
-              <Link href="/profile" className="iris-link" style={{ marginTop: 4 }}>Edit filters →</Link>
+      {/* Recent activity */}
+      <div className="card" style={{ padding: 20 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--slate)', letterSpacing: '0.08em', marginBottom: 16 }}>RECENT ACTIVITY</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {RECENT_SCANS.map(r => (
+            <div key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>{r.emoji}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--charcoal)' }}>{r.label}</div>
+                <div style={{ fontSize: 12, color: 'var(--slate)' }}>{r.time}</div>
+              </div>
+              {r.score && (
+                <div style={{ fontSize: 13, fontWeight: 700, color: r.score >= 80 ? 'var(--sage)' : r.score >= 60 ? 'var(--honey)' : 'var(--coral)' }}>{r.score}/100</div>
+              )}
             </div>
-          ) : (
-            <div style={{ textAlign: 'center', padding: '20px 0' }}>
-              <div className="small" style={{ color: 'var(--graphite)', marginBottom: 8 }}>No filters active</div>
-              <Link href="/profile" className="iris-link">Set up profile →</Link>
-            </div>
-          )}
+          ))}
         </div>
       </div>
     </div>
   )
 }
 
-function AnalyticsTab() {
-  const SKIN = [
-    { l: 'Pores', v: 72 }, { l: 'Moisture', v: 85 }, { l: 'Radiance', v: 68 },
-    { l: 'Texture', v: 79 }, { l: 'Firmness', v: 61 }, { l: 'Acne', v: 88 },
+function TrackerTab() {
+  const MONTHS = ['Jan','Feb','Mar','Apr','May']
+  const SCORES = [62, 68, 71, 78, 84]
+  const CONCERNS = [
+    { label: 'Dark Circles', before: 38, after: 58, food: 'Spinach + Banana' },
+    { label: 'Radiance',     before: 45, after: 72, food: 'Blueberries + Lemon' },
+    { label: 'Acne',         before: 52, after: 74, food: 'Walnuts + Greek Yogurt' },
+    { label: 'Redness',      before: 44, after: 65, food: 'Salmon + Green Tea' },
+    { label: 'Texture',      before: 55, after: 76, food: 'Sweet Potato + Eggs' },
   ]
-  const APIS = [
-    { l: 'Skin Analysis', n: 12 }, { l: 'Clothes VTO', n: 8 }, { l: 'Makeup VTO', n: 6 },
-    { l: 'Hair Color', n: 4 }, { l: 'Earring VTO', n: 3 }, { l: 'Face Analysis', n: 12 },
-  ]
-  const max = Math.max(...APIS.map(a => a.n))
   return (
     <div style={{ padding: '32px', overflowY: 'auto', flex: 1 }}>
-      <h1 className="h2" style={{ color: 'var(--ink)', marginBottom: 24 }}>Analytics</h1>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: 24 }}>
-        {[{ v: '45', l: 'Total API calls', d: '+12 today' }, { v: '153', l: 'Credits used', d: '847 remaining' }, { v: '6', l: 'APIs activated', d: 'of 8 available' }].map(s => (
-          <div key={s.v} className="card" style={{ padding: 20 }}>
-            <div className="h2" style={{ color: 'var(--ink)' }}>{s.v}</div>
-            <div className="small" style={{ color: 'var(--graphite)', marginTop: 2 }}>{s.l}</div>
-            <div className="caption" style={{ color: 'var(--iris)', marginTop: 4, fontWeight: 600 }}>{s.d}</div>
-          </div>
-        ))}
+      <div style={{ marginBottom: 28 }}>
+        <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.6px', color: 'var(--charcoal)', marginBottom: 4 }}>Progress Tracker</h1>
+        <p style={{ fontSize: 14, color: 'var(--slate)' }}>Your skin improvement over time — powered by consistent eating</p>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        <div className="card" style={{ padding: 20 }}>
-          <div className="caption" style={{ color: 'var(--graphite)', letterSpacing: '0.06em', marginBottom: 16 }}>SKIN SCORES</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {SKIN.map(d => (
-              <div key={d.l}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                  <span className="small" style={{ color: 'var(--graphite)', fontWeight: 500 }}>{d.l}</span>
-                  <span className="small" style={{ color: 'var(--ink)', fontWeight: 600 }}>{d.v}</span>
-                </div>
-                <div style={{ height: 4, background: 'var(--fog)', borderRadius: 99 }}>
-                  <div style={{ height: '100%', width: `${d.v}%`, background: d.v >= 75 ? '#22c55e' : d.v >= 50 ? '#f59e0b' : '#ef4444', borderRadius: 99 }} />
-                </div>
-              </div>
-            ))}
-          </div>
+
+      {/* Score trend */}
+      <div className="card" style={{ padding: 24, marginBottom: 16 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--slate)', letterSpacing: '0.08em', marginBottom: 20 }}>KITCHEN SKIN SCORE — 5 MONTHS</div>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, height: 100 }}>
+          {MONTHS.map((m, i) => (
+            <div key={m} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: i === 4 ? 'var(--coral)' : 'var(--slate)' }}>{SCORES[i]}</div>
+              <div style={{ width: '100%', borderRadius: 6, background: i === 4 ? 'var(--coral)' : 'rgba(90,138,106,0.25)', height: `${(SCORES[i] / 100) * 80}px`, transition: 'height 0.6s ease' }} />
+              <div style={{ fontSize: 11, color: 'var(--slate)', fontWeight: 500 }}>{m}</div>
+            </div>
+          ))}
         </div>
-        <div className="card" style={{ padding: 20 }}>
-          <div className="caption" style={{ color: 'var(--graphite)', letterSpacing: '0.06em', marginBottom: 16 }}>API USAGE</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {APIS.map(a => (
-              <div key={a.l} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div className="caption" style={{ color: 'var(--graphite)', width: 96, flexShrink: 0 }}>{a.l}</div>
-                <div style={{ flex: 1, height: 6, background: 'var(--fog)', borderRadius: 99 }}>
-                  <div style={{ height: '100%', width: `${(a.n / max) * 100}%`, background: 'var(--iris)', borderRadius: 99 }} />
-                </div>
-                <div className="caption" style={{ color: 'var(--ink)', fontWeight: 600, width: 16, textAlign: 'right' }}>{a.n}</div>
+        <div style={{ marginTop: 16, padding: '10px 14px', background: 'rgba(90,138,106,0.06)', border: '1px solid rgba(90,138,106,0.15)', borderRadius: 8, fontSize: 13, color: 'var(--sage)', fontWeight: 500 }}>
+          📈 +22 points in 5 months — just from eating what's already in your kitchen
+        </div>
+      </div>
+
+      {/* Concern improvements */}
+      <div className="card" style={{ padding: 24 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--slate)', letterSpacing: '0.08em', marginBottom: 20 }}>SKIN CONCERN IMPROVEMENTS</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {CONCERNS.map(c => (
+            <div key={c.label}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--charcoal)' }}>{c.label}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--sage)' }}>+{c.after - c.before} pts</span>
               </div>
-            ))}
-          </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
+                <div style={{ flex: 1, height: 6, background: 'var(--mist)', borderRadius: 99, position: 'relative' }}>
+                  <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${c.before}%`, background: 'var(--sand)', borderRadius: 99 }} />
+                  <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${c.after}%`, background: 'linear-gradient(90deg,var(--sage),#a8d5b5)', borderRadius: 99, transition: 'width 0.8s ease' }} />
+                </div>
+                <span style={{ fontSize: 11, color: 'var(--slate)', whiteSpace: 'nowrap' }}>{c.before} → {c.after}</span>
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--slate)' }}>Key foods: <strong style={{ color: 'var(--charcoal)' }}>{c.food}</strong></div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   )
 }
 
-function SettingsTab({ conditions }: { conditions: string[] }) {
-  const [voice, setVoice] = useState(true)
-  const [hc, setHc] = useState(false)
-  const [auto, setAuto] = useState(true)
-  const [caregiver, setCaregiver] = useState(false)
-  const [largeText, setLargeText] = useState(false)
-
-  const Toggle = ({ on, set }: { on: boolean; set: (v: boolean) => void }) => (
-    <button onClick={() => set(!on)} style={{ width: 38, height: 20, borderRadius: 99, border: 'none', cursor: 'pointer', background: on ? 'var(--iris)' : 'var(--fog)', position: 'relative', transition: 'background 0.2s', flexShrink: 0 }}>
-      <div style={{ position: 'absolute', top: 2, left: on ? 20 : 2, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
-    </button>
-  )
-
-  const Row = ({ label, sub, on, set }: { label: string; sub: string; on: boolean; set: (v: boolean) => void }) => (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid var(--fog)' }}>
-      <div>
-        <div className="small" style={{ fontWeight: 500, color: 'var(--ink)' }}>{label}</div>
-        <div className="caption" style={{ color: 'var(--graphite)', marginTop: 1 }}>{sub}</div>
-      </div>
-      <Toggle on={on} set={set} />
-    </div>
-  )
-
+function SettingsTab() {
+  const [goals, setGoals] = useState<string[]>([])
+  useEffect(() => {
+    try { setGoals(JSON.parse(localStorage.getItem('mg_goals') || '[]')) } catch {}
+  }, [])
   return (
     <div style={{ padding: '32px', overflowY: 'auto', flex: 1 }}>
-      <h1 className="h2" style={{ color: 'var(--ink)', marginBottom: 24 }}>Settings</h1>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520 }}>
+      <div style={{ marginBottom: 28 }}>
+        <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.6px', color: 'var(--charcoal)', marginBottom: 4 }}>Settings</h1>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 500 }}>
         <div className="card" style={{ padding: 20 }}>
-          <div className="caption" style={{ color: 'var(--graphite)', letterSpacing: '0.06em', marginBottom: 4 }}>ACCESSIBILITY</div>
-          <Row label="Voice output" sub="Read results aloud automatically" on={voice} set={setVoice} />
-          <Row label="High contrast mode" sub="Increase visual contrast" on={hc} set={setHc} />
-          <Row label="Large text" sub="Increase font sizes throughout" on={largeText} set={setLargeText} />
-          <Row label="Caregiver mode" sub="Two-person navigation — caregiver navigates, you decide" on={caregiver} set={setCaregiver} />
+          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--charcoal)', marginBottom: 12 }}>Skin Goals</div>
+          {goals.length > 0 ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+              {goals.map(g => <span key={g} style={{ fontSize: 12, padding: '4px 10px', borderRadius: 999, background: 'rgba(232,96,58,0.08)', color: 'var(--coral)', fontWeight: 600, border: '1px solid rgba(232,96,58,0.2)' }}>{g.replace('_', ' ')}</span>)}
+            </div>
+          ) : <p style={{ fontSize: 13, color: 'var(--slate)', marginBottom: 12 }}>No goals set yet</p>}
+          <Link href="/onboarding" style={{ fontSize: 13, color: 'var(--coral)', fontWeight: 600, textDecoration: 'none' }}>Update goals →</Link>
         </div>
         <div className="card" style={{ padding: 20 }}>
-          <div className="caption" style={{ color: 'var(--graphite)', letterSpacing: '0.06em', marginBottom: 4 }}>AI SETTINGS</div>
-          <Row label="Auto-run all APIs" sub="Run all 6 APIs automatically on photo upload" on={auto} set={setAuto} />
+          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--charcoal)', marginBottom: 8 }}>API Key</div>
+          <div style={{ fontSize: 13, color: 'var(--slate)', marginBottom: 8 }}>Perfect Corp YouCam API key for skin simulation and analysis.</div>
+          <div style={{ padding: '8px 12px', background: 'var(--cream)', borderRadius: 8, fontSize: 12, fontFamily: 'monospace', color: 'var(--slate)', border: '1px solid var(--mist)' }}>sk-nAlDD07h...VUBct (bundled)</div>
         </div>
         <div className="card" style={{ padding: 20 }}>
-          <div className="caption" style={{ color: 'var(--graphite)', letterSpacing: '0.06em', marginBottom: 12 }}>ADAPTIVE PROFILE</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
-            {conditions.length > 0 ? conditions.map(c => (
-              <div key={c} style={{ fontSize: 12, fontWeight: 500, padding: '4px 10px', borderRadius: 999, background: 'rgba(113,76,182,0.08)', border: '1px solid rgba(113,76,182,0.2)', color: 'var(--iris)' }}>
-                {c.replace(/_/g, ' ')}
-              </div>
-            )) : <div className="small" style={{ color: 'var(--graphite)' }}>No conditions set</div>}
-          </div>
-          <Link href="/profile" className="iris-link">Update profile →</Link>
+          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--charcoal)', marginBottom: 8 }}>About</div>
+          <div style={{ fontSize: 13, color: 'var(--slate)', lineHeight: 1.6 }}>MomGlow Kitchen — Nori Mother's Day AI Challenge 2026.<br />Built with Perfect Corp YouCam API (Skin Simulation + Skin Analysis HD + Makeup VTO).</div>
         </div>
       </div>
     </div>
@@ -234,35 +244,27 @@ function SettingsTab({ conditions }: { conditions: string[] }) {
 }
 
 function DashboardContent() {
-  const sp = useSearchParams()
-  const conditions = sp.get('c')?.split(',').filter(Boolean) || []
   const [tab, setTab] = useState<Tab>('home')
 
+  const content: Record<Tab, React.ReactNode> = {
+    home:    <HomeTab />,
+    kitchen: <div style={{ padding: 32, flex: 1 }}><h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>Kitchen Scanner</h2><Link href="/kitchen" className="btn-primary">Open Kitchen Scanner →</Link></div>,
+    skin:    <div style={{ padding: 32, flex: 1 }}><h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>Skin Check</h2><Link href="/skin" className="btn-primary">Open Skin Analysis →</Link></div>,
+    meals:   <div style={{ padding: 32, flex: 1 }}><h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>Meal Planner</h2><Link href="/meals" className="btn-primary">Open Meal Planner →</Link></div>,
+    tracker: <TrackerTab />,
+    settings:<SettingsTab />,
+  }
+
   return (
-    <div style={{ display: 'flex', height: '100vh', background: 'var(--parchment)', fontFamily: "'Inter', system-ui, sans-serif", overflow: 'hidden' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--cream)' }}>
       <Sidebar tab={tab} setTab={setTab} />
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        {/* Top bar */}
-        <div style={{ height: 52, borderBottom: '1px solid var(--fog)', background: 'var(--parchment)', display: 'flex', alignItems: 'center', padding: '0 32px', justifyContent: 'space-between', flexShrink: 0 }}>
-          <div className="small" style={{ color: 'var(--graphite)' }}>{NAV.find(n => n.id === tab)?.label}</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Link href="/studio" className="btn-lavender" style={{ fontSize: 13, padding: '6px 14px' }}>New Analysis</Link>
-            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--iris)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: 'white', fontWeight: 600 }}>U</div>
-          </div>
-        </div>
-        {/* Content */}
-        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', background: 'var(--parchment)' }}>
-          {tab === 'home'      && <HomeTab conditions={conditions} />}
-          {tab === 'studio'    && <div style={{ flex: 1 }}><iframe src={`/studio?c=${conditions.join(',')}`} style={{ width: '100%', height: '100%', border: 'none' }} title="AI Studio" /></div>}
-          {tab === 'catalog'   && <div style={{ flex: 1 }}><iframe src={`/catalog?c=${conditions.join(',')}`} style={{ width: '100%', height: '100%', border: 'none' }} title="Catalog" /></div>}
-          {tab === 'analytics' && <AnalyticsTab />}
-          {tab === 'settings'  && <SettingsTab conditions={conditions} />}
-        </div>
+        {content[tab]}
       </main>
     </div>
   )
 }
 
 export default function DashboardPage() {
-  return <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--parchment)' }} />}><DashboardContent /></Suspense>
+  return <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--cream)' }} />}><DashboardContent /></Suspense>
 }
